@@ -13,7 +13,7 @@ A controller-friendly game launcher for Windows 11: scans Steam, Epic and GOG, s
 
 ## What it does
 - **Games tab**: a console-style home screen with a row of cover art. The background follows the selected game.
-- **Clock and greeting** in the top-left corner: "Hello, Khaled" with a friendly line that changes every 5 minutes. Change the name or the lines at the top of `app.js` (`USER_NAME` and `MESSAGES`).
+- **Clock and greeting** in the top-left corner: "Hello, <your name>" with a friendly line that changes every 5 minutes. Win Station asks for your name the first time it opens, and you can change it any time in **Settings → Your name**. The friendly lines are in `MESSAGES` at the top of `app.js`.
 - **Automatic scanning** of Steam, Epic Games, GOG, any folders you add in Settings, and single `.exe` files you add by hand.
 - **Store tab**: search Steam, browse specials, top sellers, new releases and this week's free Epic games. "Install with Steam" hands the download to your Steam client.
 - **Performance overlay** and **FPS limiter** (see below).

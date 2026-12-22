@@ -349,7 +349,7 @@ ipcMain.handle('fullscreen', () => { win.setFullScreen(!win.isFullScreen()); });
 ipcMain.handle('quit', () => app.quit());
 
 // ---------- settings, performance overlay, FPS limiter ----------
-const DEFAULT_SETTINGS = { overlay: false, overlayPos: 'top-left', fpsLimit: 0, startup: true, shortcut: 'Control+Alt+W', padSummon: true, hideOnLaunch: true, downloadDir: '' };
+const DEFAULT_SETTINGS = { overlay: false, overlayPos: 'top-left', fpsLimit: 0, startup: true, shortcut: 'Control+Alt+W', padSummon: true, hideOnLaunch: true, downloadDir: '', userName: '', nameAsked: false };
 const FPS_STEPS = [0, 30, 60, 90, 120, 144, 165, 240];
 const POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 const getSettings = () => ({ ...DEFAULT_SETTINGS, ...(db.settings || {}) });
@@ -430,6 +430,8 @@ async function setSettings(patch) {
   if (typeof patch.overlay === 'boolean') next.overlay = patch.overlay;
   if (POSITIONS.includes(patch.overlayPos)) next.overlayPos = patch.overlayPos;
   if (typeof patch.hideOnLaunch === 'boolean') next.hideOnLaunch = patch.hideOnLaunch;
+  if (typeof patch.userName === 'string') next.userName = patch.userName.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 30);
+  if (typeof patch.nameAsked === 'boolean') next.nameAsked = patch.nameAsked;
   if (typeof patch.padSummon === 'boolean') next.padSummon = patch.padSummon;
   if (typeof patch.startup === 'boolean') {
     if (app.isPackaged) next.startup = patch.startup;

@@ -10,8 +10,7 @@ const focusables = r => [...r.querySelectorAll('[data-focus]')];
 const fmtTime = s => s < 60 ? 'Under a minute' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h';
 const VIEWS = ['library', 'store', 'downloads', 'settings'];
 
-// ---- greeting (edit the name and the lines here) ----
-const USER_NAME = 'Khaled';
+// ---- greeting (the name is asked on first launch and can be changed in Settings; edit the lines here) ----
 const MESSAGE_INTERVAL_MS = 5 * 60 * 1000; // a new line every 5 minutes
 const MESSAGES = [
   'What are we playing today?',
@@ -87,8 +86,12 @@ function toast(msg) {
 function tickClock() { $('#clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
 let msgIdx = 0;
+function updateGreetingName() {
+  const n = settings && settings.userName;
+  $('#greetName').textContent = n ? `Hello, ${n}` : 'Hello there';
+}
 function startGreeting() {
-  $('#greetName').textContent = `Hello, ${USER_NAME}`;
+  updateGreetingName();
   $('#greetMsg').textContent = MESSAGES[msgIdx];
   setInterval(() => {
     msgIdx = (msgIdx + 1) % MESSAGES.length;
@@ -508,6 +511,7 @@ function renderSettings() {
     if (r.result && !r.result.ok) toast(r.result.error);
     else if ('fpsLimit' in patch) toast(patch.fpsLimit ? `FPS limit set to ${patch.fpsLimit}. Restart the game to apply it.` : 'FPS limit turned off. Restart the game to apply it.');
   };
+  mk(`👤  Your name: ${settings.userName || 'not set'}`, () => askName(false));
   mk(`📊  Performance overlay: ${settings.overlay ? 'On' : 'Off'}  (Ctrl+Shift+F10)`, () => upd({ overlay: !settings.overlay }));
   mk(`⌖  Overlay position: ${POS_LABEL[settings.overlayPos]}`, () => upd({ overlayPos: POSITIONS[(POSITIONS.indexOf(settings.overlayPos) + 1) % POSITIONS.length] }));
   const applyFps = v => {
@@ -555,6 +559,33 @@ function renderSettings() {
   });
 }
 
+// ---------- your name ----------
+async function saveName(v) {
+  const name = String(v || '').trim();
+  if (!name) { toast('Type a name first.'); return; }
+  const r = await api.setSettings({ userName: name, nameAsked: true });
+  settings = r.settings;
+  updateGreetingName();
+  if (view === 'settings') { renderSettings(); }
+  toast(`Nice to meet you, ${settings.userName}!`);
+}
+function askName(first) {
+  openOverlay(first ? 'Welcome to Win Station' : 'Change your name',
+    first ? 'What should we call you? Type your name and press Enter. You can change it later in Settings. (No keyboard? Press Win + Ctrl + O for the on-screen keyboard.)'
+          : 'Type the name Win Station should greet you with, then press Enter.',
+    null, [
+      { label: 'Save', run: () => saveName($('#ovInput') ? $('#ovInput').value : '') },
+      { label: first ? 'Skip for now' : 'Cancel', run: () => {} },
+    ], { type: 'text', maxLength: 30, value: first ? '' : (settings.userName || ''), placeholder: 'Your name', submit: saveName });
+}
+// Asked once, the first time Win Station is actually on screen (not when it starts hidden at sign-in).
+function maybeAskName() {
+  if (settings.nameAsked || settings.userName || overlayOpen) return;
+  api.setSettings({ nameAsked: true }).then(r => { settings = r.settings; });
+  settings.nameAsked = true;
+  askName(true);
+}
+
 // ---------- overlay ----------
 let ovSubmit = null;
 function submitOverlayInput() {
@@ -576,9 +607,9 @@ function openOverlay(title, sub, img, buttons, input) {
     const irow = el('div', 'row');
     const inp = el('input', 'fpsin');
     inp.id = 'ovInput';
-    inp.type = 'number';
-    inp.min = input.min;
-    inp.max = input.max;
+    inp.type = input.type || 'number';
+    if (inp.type === 'number') { inp.min = input.min; inp.max = input.max; }
+    else { inp.maxLength = input.maxLength || 30; inp.autocomplete = 'off'; inp.spellcheck = false; inp.style.width = '100%'; }
     inp.value = input.value ?? '';
     inp.placeholder = input.placeholder || '';
     inp.setAttribute('data-focus', '');
@@ -706,12 +737,13 @@ async function init() {
   try { settings = await api.settings(); } catch {}
   startGreeting();
   if (new URLSearchParams(location.search).get('hidden')) document.body.classList.add('leave');
-  else playEnter();
-  api.onEnter(playEnter);
+  else { playEnter(); setTimeout(maybeAskName, 900); }
+  api.onEnter(() => { playEnter(); setTimeout(maybeAskName, 900); });
   api.onLeave(() => { clearTimeout(enterT); document.body.classList.remove('enter'); document.body.classList.add('leave'); });
   initDownloads();
   api.onSettingsUpdated(d => {
     settings = d.settings;
+    updateGreetingName();
     if (view === 'settings' && !overlayOpen) { renderSettings(); refocus(); }
     if (d.result && !d.result.ok) toast(d.result.error);
     else if (d.message) toast(d.message);
