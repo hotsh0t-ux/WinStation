@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win Station</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bg">
+    <div class="layer" id="bgA"></div>
+    <div class="layer" id="bgB"></div>
+    <div class="shade"></div>
+  </div>
+
+  <header>
+    <div id="hello">
+      <div id="clock"></div>
+      <div id="greetName"></div>
+      <div id="greetMsg"></div>
+    </div>
+    <nav id="topnav" class="row">
+      <button data-focus data-view="library">Games</button>
+      <button data-focus data-view="store">Store</button>
+      <button data-focus data-view="downloads">Downloads</button>
+      <button data-focus data-view="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-library" class="view">
+      <div id="libEmpty" class="empty">Scanning for games…</div>
+      <div id="libInfo" hidden>
+        <h1 id="giTitle"></h1>
+        <p id="giMeta"></p>
+      </div>
+      <div class="row tiles" id="libRow"></div>
+    </section>
+
+    <section id="view-store" class="view" hidden>
+      <div class="storehead">
+        <h2>Store</h2>
+        <span id="storeStatus"></span>
+      </div>
+      <div class="row searchrow">
+        <input id="q" data-focus type="text" placeholder="Search the Steam store…" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="storeSections"></div>
+    </section>
+
+    <section id="view-downloads" class="view" hidden>
+      <div class="storehead"><h2>Downloads</h2></div>
+      <p class="note">Paste a direct link to a file and Win Station downloads it, lets you pause and resume, and can unpack archives for you. Only download files you have the right to use.</p>
+      <div class="row searchrow"><input id="dlUrl" data-focus type="text" placeholder="Paste a direct download link (https://…)" autocomplete="off" spellcheck="false"></div>
+      <div class="row list dlrow"><button class="btn" id="dlAdd" data-focus>＋  Add download</button><button class="btn" id="dlDir" data-focus>📁  Choose folder…</button></div>
+      <p class="note" id="dlDirNote"></p>
+      <div id="dlList"></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="storehead"><h2>Settings</h2></div>
+      <p class="note">Win Station finds games from Steam, Epic Games and GOG automatically. Add any other folder where you keep games and each subfolder will be treated as one game.</p>
+      <p class="note" id="sysNote"></p>
+      <p class="note" id="padNote"></p>
+      <p class="note">Win Station by Khaled. Free to use and share. Selling it or claiming it as your own is not allowed.</p>
+      <div id="settingsList"></div>
+    </section>
+  </main>
+
+  <div id="overlay" hidden></div>
+  <footer id="hints"></footer>
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

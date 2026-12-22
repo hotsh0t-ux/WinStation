@@ -1,0 +1,46 @@
+// Win Station, Copyright (c) 2026 Khaled.
+// Licensed under the GNU General Public License v3.0 (GPL-3.0-only). See the LICENSE file.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const inv = channel => (...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld('api', {
+  library: inv('library:get'),
+  scan: inv('library:scan'),
+  launch: inv('library:launch'),
+  addFolder: inv('library:addFolder'),
+  removeFolder: inv('library:removeFolder'),
+  addExe: inv('library:addExe'),
+  hide: inv('library:hide'),
+  showFolder: inv('library:showFolder'),
+  storeFeatured: inv('store:featured'),
+  storeSearch: inv('store:search'),
+  open: inv('open'),
+  fullscreen: inv('fullscreen'),
+  quit: inv('quit'),
+  hideWindow: inv('window:hide'),
+  dlList: inv('dl:list'),
+  dlAdd: inv('dl:add'),
+  dlPause: inv('dl:pause'),
+  dlResume: inv('dl:resume'),
+  dlRemove: inv('dl:remove'),
+  dlDeleteFile: inv('dl:deleteFile'),
+  dlExtract: inv('dl:extract'),
+  dlOpen: inv('dl:open'),
+  dlRun: inv('dl:run'),
+  dlChooseDir: inv('dl:chooseDir'),
+  dlAddToLibrary: inv('dl:addToLibrary'),
+  setGameFps: inv('library:setFps'),
+  unlockRtss: inv('rtss:unlock'),
+  gameBar: inv('gamebar:get'),
+  setGameBar: inv('gamebar:set'),
+  controllerStatus: inv('controller:status'),
+  settings: inv('settings:get'),
+  setSettings: inv('settings:set'),
+  onLibraryUpdated: cb => ipcRenderer.on('library:updated', (_e, data) => cb(data)),
+  onSettingsUpdated: cb => ipcRenderer.on('settings:updated', (_e, data) => cb(data)),
+  onEnter: cb => ipcRenderer.on('ui:enter', () => cb()),
+  onLeave: cb => ipcRenderer.on('ui:leave', () => cb()),
+  onDownloads: cb => ipcRenderer.on('dl:update', (_e, data) => cb(data)),
+  onStats: cb => ipcRenderer.on('stats', (_e, data) => cb(data)),
+});

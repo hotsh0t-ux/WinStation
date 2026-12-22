@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Win Station Overlay</title>
+<style>
+  html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; font-family: "Cascadia Mono", Consolas, monospace; color: #fff; user-select: none; }
+  body { display: flex; align-items: flex-start; justify-content: flex-start; }
+  body.r { justify-content: flex-end; }
+  body.b { align-items: flex-end; }
+  #box { max-width: 268px; padding: 10px 16px 12px; border-radius: 14px; background: rgba(8, 12, 22, .74); border: 1px solid rgba(255, 255, 255, .14); }
+  .fps { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  #fps { font-size: 34px; font-weight: 700; line-height: 1; color: #7dffb2; }
+  .fps small { font-size: 13px; color: #9aa6bd; letter-spacing: 1px; }
+  .r1 { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; line-height: 1.55; min-width: 210px; }
+  .r1 b { color: #6fb7ff; font-weight: 600; width: 44px; }
+  .r1 span { text-align: right; flex: 1; }
+  .hot { color: #ff6b6b; }
+  #hint { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: 11.5px; line-height: 1.4; color: #ffcf6b; white-space: pre-line; }
+  #hint:empty { display: none; }
+</style>
+</head>
+<body>
+  <div id="box">
+    <div class="fps"><span id="fps">--</span><small>FPS</small></div>
+    <div class="r1"><b>CPU</b><span id="cpu">--</span></div>
+    <div class="r1"><b>GPU</b><span id="gpu">--</span></div>
+    <div class="r1"><b>RAM</b><span id="ram">--</span></div>
+    <div class="r1"><b>VRAM</b><span id="vram">--</span></div>
+    <div id="hint"></div>
+  </div>
+  <script src="overlay.js"></script>
+</body>
+</html>
