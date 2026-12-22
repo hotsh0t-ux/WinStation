@@ -1,7 +1,7 @@
 {
   "name": "winstation",
   "productName": "Win Station",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Win Station: a PS5-style game launcher for Windows 11",
   "author": "Khaled",
   "license": "GPL-3.0-only",
