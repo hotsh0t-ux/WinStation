@@ -54,4 +54,19 @@ function readLimit(text) {
   return null;
 }
 
-module.exports = { findRtss, patchIni, readLimit };
+// Decides what to write to RTSS before a game starts. Returns null when RTSS should be left alone.
+// wanted: the limit chosen in Win Station (null when none is), current: the limit in RTSS now,
+// ours: the limit Win Station last set (null when none). A limit set in RTSS itself is never cleared.
+function limitForLaunch(wanted, current, ours) {
+  if (wanted !== null) return wanted;
+  return ours && current === ours ? 0 : null;
+}
+
+// Reads the limit in RTSS's global profile (null when RTSS or the value is missing).
+function currentLimit() {
+  const dir = findRtss();
+  if (!dir) return null;
+  try { return readLimit(fs.readFileSync(path.join(dir, 'Profiles', 'Global'), 'latin1')); } catch { return null; }
+}
+
+module.exports = { findRtss, patchIni, readLimit, limitForLaunch, currentLimit };

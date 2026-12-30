@@ -77,7 +77,7 @@ Open a game's menu (Y / △ / O on the Games tab). Two entries control its FPS:
 
 Win Station remembers the profile even while the game is on the global limiter, so you can flip back and forth without retyping. The chosen limit is written to RTSS every time you launch the game from Win Station, so you can keep, say, 60 for story games and 144 for shooters without touching the main option.
 
-Notes: the limit is written into RTSS's global profile at launch, so it stays in effect for other games until the next game you launch from Win Station. Windows asks for an administrator prompt when the limit changes, because RTSS lives in Program Files. Run **Settings → Allow FPS limit changes without admin prompts** once to stop that.
+Notes: if no limit is chosen, Win Station leaves a limit you set in RTSS itself alone. A chosen limit is written into RTSS's global profile at launch, so it stays in effect for other games until the next game you launch from Win Station. Windows asks for an administrator prompt when the limit changes, because RTSS lives in Program Files. Run **Settings → Allow FPS limit changes without admin prompts** once to stop that.
 
 ## Controls
 | Action | Xbox | PlayStation | Keyboard |
@@ -94,7 +94,8 @@ Notes: the limit is written into RTSS's global profile at launch, so it stays in
 Typing in the store search needs a keyboard (or Windows' on-screen keyboard: Win + Ctrl + O).
 
 ## Notes
-- Settings are saved in `%APPDATA%\Win Station\library.json`. If you used the earlier Playdeck version, your folders and play time are copied over on first launch.
+- Play time is counted for games launched from Win Station, including Steam and Epic games, while Win Station is running (hidden in the tray is fine).
+- Settings are saved in `%APPDATA%\Win Station\library.json`, with a backup in `library.json.bak`. If you used the earlier Playdeck version, your folders and play time are copied over on first launch.
 - Store prices come from Steam in your region's currency; Steam reports amounts in minor units, so prices for some currencies may need checking.
 
 ## License

@@ -9,6 +9,8 @@ const execFileP = promisify(execFile);
 const sensors = require('./sensors');
 const rtss = require('./rtss');
 const controller = require('./controller');
+const storage = require('./storage');
+const playtime = require('./playtime');
 const { DownloadManager } = require('./downloads');
 let downloads = null;
 
@@ -21,10 +23,10 @@ let db = { folders: [], manual: [], hidden: [], stats: {}, artCache: {}, setting
 
 // ---------- persistence ----------
 function loadDb() {
-  try { db = { ...db, ...JSON.parse(fs.readFileSync(dbPath, 'utf8')) }; } catch {}
+  db = { ...db, ...storage.read(dbPath) };
 }
 function saveDb() {
-  try { fs.writeFileSync(dbPath, JSON.stringify(db, null, 2)); } catch {}
+  storage.write(dbPath, db);
 }
 
 // ---------- helpers ----------
@@ -234,7 +236,14 @@ ipcMain.handle('library:launch', async (_e, id) => {
   s.last = Date.now();
   saveDb();
   await applyGameFps(g);
-  if (g.uri) { await shell.openExternal(g.uri); afterLaunch(); return true; }
+  if (g.uri) {
+    await shell.openExternal(g.uri);
+    playtime.track(g, sec => { s.seconds += sec; saveDb(); }, () => {
+      if (win && !win.isDestroyed()) win.webContents.send('library:updated', buildLibrary());
+    });
+    afterLaunch();
+    return true;
+  }
   if (!g.exe || !fs.existsSync(g.exe)) return false;
   const t0 = Date.now();
   try {
@@ -308,8 +317,12 @@ function mapSteamItem(i) {
 async function epicFree() {
   const j = await jget('https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US');
   const els = j?.data?.Catalog?.searchStore?.elements || [];
+  // The list also holds games that are only discounted. discountPercentage is what is left to pay, so 0 means free.
+  const now = Date.now();
+  const isFree = o => o.discountSetting?.discountPercentage === 0 &&
+    !(Date.parse(o.startDate) > now) && !(Date.parse(o.endDate) <= now);
   return els
-    .filter(e => (e.promotions?.promotionalOffers || []).some(p => (p.promotionalOffers || []).length))
+    .filter(e => (e.promotions?.promotionalOffers || []).some(p => (p.promotionalOffers || []).some(isFree)))
     .map(e => {
       const img = (e.keyImages || []).find(k => ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail'].includes(k.type))?.url;
       const slug = e.productSlug || e.urlSlug || e.catalogNs?.mappings?.[0]?.pageSlug;
@@ -439,7 +452,7 @@ async function setSettings(patch) {
   }
   if (Number.isInteger(patch.fpsLimit) && (patch.fpsLimit === 0 || (patch.fpsLimit >= 10 && patch.fpsLimit <= 1000)) && patch.fpsLimit !== cur.fpsLimit) {
     result = await applyFpsLimit(patch.fpsLimit);
-    if (result.ok) next.fpsLimit = patch.fpsLimit;
+    if (result.ok) { next.fpsLimit = patch.fpsLimit; db.rtssLimit = patch.fpsLimit || null; }
   }
   if (SHORTCUTS.includes(patch.shortcut) && patch.shortcut !== cur.shortcut) {
     db.settings = { ...next, shortcut: patch.shortcut };
@@ -464,12 +477,24 @@ async function setSettings(patch) {
 }
 
 // Per-game FPS: a game is either on the global limiter or on its own saved profile (on = true).
-// Right before launch, the chosen value is written to RTSS.
+// Right before launch, the chosen value is written to RTSS. With no limit chosen, RTSS is left alone,
+// except to clear a limit Win Station itself set for an earlier game.
 async function applyGameFps(g) {
   const fp = (db.fpsProfiles || {})[g.id];
-  const target = fp && fp.on && Number.isInteger(fp.fps) ? fp.fps : getSettings().fpsLimit;
-  const r = await applyFpsLimit(target);
-  if (!r.ok) notifyUi({ settings: getSettings(), result: r });
+  const wanted = fp && fp.on && Number.isInteger(fp.fps) ? fp.fps : (getSettings().fpsLimit || null);
+  const current = rtss.currentLimit();
+  let ours = db.rtssLimit; // the limit Win Station last wrote
+  if (ours === undefined) { // saved by an older version: a limit matching a game profile was ours
+    ours = Object.values(db.fpsProfiles || {}).some(p => p.fps && p.fps === current) ? current : null;
+  }
+  const target = rtss.limitForLaunch(wanted, current, ours);
+  const r = target === null ? { ok: true } : await applyFpsLimit(target);
+  if (r.ok) db.rtssLimit = target || null;
+  else {
+    db.rtssLimit = ours;
+    notifyUi({ settings: getSettings(), result: r });
+  }
+  saveDb();
 }
 ipcMain.handle('library:setFps', (_e, id, patch) => {
   if (!db.fpsProfiles) db.fpsProfiles = {};
@@ -713,5 +738,5 @@ app.whenReady().then(() => {
   applyStartup(getSettings().startup);
   startController();
 });
-app.on('will-quit', () => { globalShortcut.unregisterAll(); sensors.stop(); controller.stop(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); sensors.stop(); controller.stop(); playtime.stopAll(); });
 app.on('window-all-closed', () => app.quit());
