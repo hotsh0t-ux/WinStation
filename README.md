@@ -105,3 +105,7 @@ You may use, study, change and share it. If you share it, modified or not, you m
 
 ## Contributing
 Bug reports and pull requests are welcome on GitHub. Please keep changes focused and describe how you tested them (the Windows-only parts, such as the tray and controller helpers, can only be tested on Windows).
+
+## Author
+
+Created and maintained by [hotsh0t-ux](https://github.com/hotsh0t-ux).
